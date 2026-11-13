@@ -147,8 +147,14 @@ const stickyHeader = {
 
     hide() {
         // Never move the header offscreen while keyboard focus is inside it (WCAG 2.4.11)
-        if (this.isHidden || this.header.contains(document.activeElement))
+        // or while the small screen menu (which lives inside the header) is open
+        if (
+            this.isHidden ||
+            this.header.contains(document.activeElement) ||
+            document.documentElement.classList.contains('menu-open')
+        ) {
             return;
+        }
         this.header.style.top = `-${this.header.offsetHeight}px`;
         this.isHidden = true;
     },
@@ -157,6 +163,22 @@ const stickyHeader = {
         if (!this.isHidden) return;
         this.header.style.top = '0px';
         this.isHidden = false;
+    },
+
+    /**
+     * Show the header right away, skipping the slide-in transition, so that
+     * its final position can be measured immediately (e.g. when opening the
+     * small screen menu while the header is hidden or still sliding).
+     */
+    showImmediately() {
+        if (!this.header) return;
+        this.header.style.transition = 'none';
+        this.header.style.top = '0px';
+        this.isHidden = false;
+        // Force a reflow so the position is applied before the transition is restored
+        // eslint-disable-next-line no-unused-expressions
+        this.header.offsetHeight;
+        this.header.style.transition = '';
     },
 
     /**
